@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serendipity Route System — Research Presentation</title>
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #fff;
+    color: #111;
+  }
+
+  /* Each slide is 16:9 widescreen */
+  .slide {
+    width: 100vw;
+    height: 56.25vw; /* 16:9 ratio */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5vw 7vw;
+    border-bottom: 2px solid #111;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Slide number */
+  .slide-num {
+    position: absolute;
+    bottom: 2.2vw;
+    right: 3.5vw;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1vw;
+    color: #bbb;
+    letter-spacing: 0.1em;
+  }
+
+  /* Section label top left */
+  .slide-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1vw;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 2vw;
+  }
+
+  /* ── Typography scale ── */
+  .title-xl {
+    font-size: 4.2vw;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5vw;
+  }
+
+  .title-lg {
+    font-size: 3vw;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin-bottom: 1.2vw;
+  }
+
+  .title-md {
+    font-size: 2.2vw;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 1vw;
+  }
+
+  .body-lg {
+    font-size: 1.8vw;
+    line-height: 1.65;
+    color: #333;
+    max-width: 80%;
+  }
+
+  .body-md {
+    font-size: 1.5vw;
+    line-height: 1.7;
+    color: #444;
+  }
+
+  .body-sm {
+    font-size: 1.2vw;
+    line-height: 1.65;
+    color: #555;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.1vw;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── Research question box ── */
+  .rq {
+    border-left: 0.4vw solid #111;
+    padding: 1.5vw 2vw;
+    background: #f8f8f8;
+    margin: 2vw 0;
+    font-size: 2vw;
+    font-style: normal; font-weight: 400;
+    line-height: 1.6;
+    max-width: 85%;
+  }
+
+  /* ── Two column layout ── */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4vw;
+    margin-top: 1.5vw;
+  }
+
+  .cols-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2.5vw;
+    margin-top: 1.5vw;
+  }
+
+  /* ── Card ── */
+  .card {
+    border: 0.15vw solid #111;
+    padding: 2vw 2.2vw;
+  }
+
+  .card-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9vw;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 0.8vw;
+  }
+
+  .card-title {
+    font-size: 1.8vw;
+    font-weight: 600;
+    margin-bottom: 0.8vw;
+    line-height: 1.3;
+  }
+
+  .card-body {
+    font-size: 1.3vw;
+    color: #444;
+    line-height: 1.65;
+  }
+
+  /* ── List ── */
+  ul.clean {
+    list-style: none;
+    margin-top: 1.2vw;
+  }
+
+  ul.clean li {
+    font-size: 1.6vw;
+    color: #333;
+    padding: 0.6vw 0;
+    border-bottom: 0.08vw solid #eee;
+    line-height: 1.5;
+    display: flex;
+    gap: 1vw;
+  }
+
+  ul.clean li:last-child { border-bottom: none; }
+
+  ul.clean li::before {
+    content: "·";
+    color: #aaa;
+    flex-shrink: 0;
+  }
+
+  /* ── Layer rows ── */
+  .layer {
+    display: grid;
+    grid-template-columns: 10vw 1fr;
+    margin-bottom: 1.2vw;
+    border: 0.15vw solid #111;
+  }
+
+  .layer-num {
+    background: #111;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1vw;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    padding: 1.5vw 0;
+  }
+
+  .layer-content {
+    padding: 1.5vw 2vw;
+  }
+
+  .layer-title {
+    font-size: 1.6vw;
+    font-weight: 600;
+    margin-bottom: 0.5vw;
+  }
+
+  .layer-desc {
+    font-size: 1.3vw;
+    color: #555;
+    line-height: 1.6;
+  }
+
+  /* ── Node type pills ── */
+  .nodes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5vw;
+    margin-top: 1.5vw;
+  }
+
+  .node {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2vw;
+    border: 0.12vw solid #ddd;
+    padding: 1.2vw 1.5vw;
+  }
+
+  .dot {
+    width: 1.2vw;
+    height: 1.2vw;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 0.4vw;
+  }
+
+  .dot-r { background: #c0392b; }
+  .dot-o { background: #e67e22; }
+  .dot-g { background: #27ae60; }
+  .dot-b { background: #2980b9; }
+
+  .node-title { font-size: 1.4vw; font-weight: 600; margin-bottom: 0.3vw; }
+  .node-desc { font-size: 1.1vw; color: #555; line-height: 1.5; }
+  .node-src { font-family: 'IBM Plex Mono', monospace; font-size: 0.9vw; color: #aaa; margin-top: 0.3vw; }
+
+  /* ── Theory grid ── */
+  .theory-card {
+    border: 0.15vw solid #111;
+    padding: 2vw;
+  }
+
+  .theory-ref {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9vw;
+    color: #aaa;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8vw;
+  }
+
+  .theory-title {
+    font-size: 1.6vw;
+    font-weight: 600;
+    margin-bottom: 1vw;
+    line-height: 1.3;
+  }
+
+  .theory-items {
+    list-style: none;
+    font-size: 1.2vw;
+    color: #444;
+    line-height: 1.9;
+  }
+
+  .theory-items li::before { content: "· "; color: #bbb; }
+
+  .theory-arrow {
+    font-size: 1.1vw;
+    color: #888;
+    margin-top: 1vw;
+    padding-top: 0.8vw;
+    border-top: 0.08vw solid #eee;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ── Boundary grid ── */
+  .boundary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3vw;
+    margin-top: 1.5vw;
+  }
+
+  .boundary-col { border: 0.15vw solid #111; padding: 2vw; }
+
+  .boundary-head {
+    font-size: 1.4vw;
+    font-weight: 600;
+    margin-bottom: 1.2vw;
+    padding-bottom: 0.8vw;
+    border-bottom: 0.08vw solid #eee;
+  }
+
+  .bi {
+    font-size: 1.3vw;
+    color: #444;
+    padding: 0.5vw 0;
+    border-bottom: 0.08vw solid #f5f5f5;
+    display: flex;
+    gap: 0.8vw;
+    line-height: 1.4;
+    align-items: flex-start;
+  }
+
+  .bi:last-child { border-bottom: none; }
+  .bi-in { color: #27ae60; font-weight: 700; flex-shrink: 0; }
+  .bi-out { color: #c0392b; font-weight: 700; flex-shrink: 0; }
+
+  /* ── Requirements table ── */
+  .req-table { width: 100%; border-collapse: collapse; margin-top: 1.5vw; }
+
+  .req-table th {
+    background: #111;
+    color: #fff;
+    font-size: 1.1vw;
+    font-weight: 600;
+    padding: 0.8vw 1.2vw;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+
+  .req-table td {
+    font-size: 1.2vw;
+    padding: 0.7vw 1.2vw;
+    border-bottom: 0.08vw solid #eee;
+    color: #333;
+    line-height: 1.5;
+    vertical-align: top;
+  }
+
+  .req-table tr:last-child td { border-bottom: none; }
+  .req-table tr:nth-child(even) td { background: #fafafa; }
+
+  /* ── Meta info strip ── */
+  .meta-strip {
+    display: flex;
+    gap: 4vw;
+    margin-top: 2.5vw;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {}
+  .meta-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9vw;
+    color: #aaa;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.3vw;
+  }
+
+  .meta-value { font-size: 1.5vw; color: #222; }
+
+  /* ── Divider line ── */
+  .rule { border: none; border-top: 0.12vw solid #ddd; margin: 1.5vw 0; }
+
+
+
+  /* ── Presentation mode overrides ── */
+  html, body {
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+  }
+
+  .slide-wrapper {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .slide-wrapper.active {
+    display: block;
+  }
+
+  /* Override slide to fill viewport */
+  .slide-wrapper .slide {
+    width: 100vw;
+    height: 100vh;
+    border-bottom: none;
+  }
+
+  /* Nav controls */
+  .nav {
+    position: fixed;
+    bottom: 2vw;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2vw;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    background: none;
+    border: 0.12vw solid #ccc;
+    color: #888;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1vw;
+    padding: 0.4vw 1.2vw;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover { border-color: #111; color: #111; }
+  .nav-btn:disabled { opacity: 0.2; cursor: default; }
+
+  .nav-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1vw;
+    color: #aaa;
+    letter-spacing: 0.1em;
+    min-width: 5vw;
+    text-align: center;
+  }
+
+  /* Hide individual slide numbers since we have nav */
+  .slide-num { display: none; }
+
+</style>
+</head>
+<body>
+
+<div class="slide-wrapper" id="slide-1">
+<div class="slide" style="justify-content: space-between; padding-top: 8vw; padding-bottom: 6vw;">
+  <div>
+    <div class="slide-tag">Master's Thesis · Keio University SDM · 2025</div>
+    <div class="title-xl">Designing the Conditions<br>for Serendipity</div>
+    <div class="title-lg" style="color:#555; font-weight:400;">A Cycling Route System for Rural Tourism in Hokkaido</div>
+    <hr class="rule" style="max-width:60%; margin-top:2.5vw;">
+    <div class="meta-strip">
+      <div class="meta-item"><span class="meta-label">Researcher</span><span class="meta-value">Xiao Hui (シャオフィ)</span></div>
+      <div class="meta-item"><span class="meta-label">Supervisor</span><span class="meta-value">Prof. Yamagata</span></div>
+      <div class="meta-item"><span class="meta-label">Field Site</span><span class="meta-value">Niseko-Kutchan, Hokkaido</span></div>
+      <div class="meta-item"><span class="meta-label">System</span><span class="meta-value">Serendipity Route System (SRS)</span></div>
+    </div>
+  </div>
+  <div class="slide-num">01 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-2">
+<div class="slide">
+  <div class="slide-tag">01 · Problem</div>
+  <div class="title-lg">Why does this research exist?</div>
+  <div class="cols-2" style="margin-top:2vw;">
+    <div>
+      <div class="title-md">Overtourism in Japan</div>
+      <ul class="clean">
+        <li>36.9 million foreign visitors in 2024, a new record</li>
+        <li>70% concentrated in Tokyo, Osaka, and Aichi</li>
+        <li>Kyoto and other popular areas overwhelmed</li>
+        <li>Rural areas remain largely undiscovered</li>
+      </ul>
+    </div>
+    <div>
+      <div class="title-md">Smartphone Dependency</div>
+      <ul class="clean">
+        <li>Navigation apps direct tourists toward well-reviewed spots</li>
+        <li>Makes spontaneous discovery less likely</li>
+        <li>Japan banned smartphone use while cycling in 2024</li>
+        <li>Fines up to ¥100,000 for violations</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-num">02 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-3">
+<div class="slide" style="justify-content:center; align-items:flex-start;">
+  <div class="slide-tag">02 · Research Question</div>
+  <div class="title-lg">The central question</div>
+  <div class="rq">
+    How can a cycling route system be designed so that unplanned encounters with local people and places become a source of personal achievement and wellbeing for international tourists in rural Hokkaido?
+  </div>
+  <div class="body-lg" style="margin-top:2vw;">
+    Key insight: serendipity itself cannot be designed.<br>
+    But the <strong>conditions</strong> that make serendipity more likely can be.
+  </div>
+  <div class="slide-num">03 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-4">
+<div class="slide">
+  <div class="slide-tag">03 · Theoretical Framework</div>
+  <div class="title-lg">Three bodies of research</div>
+  <div class="cols-3">
+    <div class="theory-card">
+      <div class="theory-ref">Busch [6] · LSE/NYU · 2024</div>
+      <div class="theory-title">Three Necessary Conditions</div>
+      <ul class="theory-items">
+        <li><strong>Agency</strong>: the tourist actively responds</li>
+        <li><strong>Surprise</strong>: the encounter is truly unexpected</li>
+        <li><strong>Value</strong>: the outcome feels meaningful</li>
+      </ul>
+      <div class="theory-arrow">All three must be present at the same time</div>
+    </div>
+    <div class="theory-card">
+      <div class="theory-ref">Makri &amp; Blandford [5] · UCL · 2012</div>
+      <div class="theory-title">Six-Stage Process Model</div>
+      <ul class="theory-items">
+        <li>Make new connection</li>
+        <li>Project potential value</li>
+        <li>Exploit connection</li>
+        <li>Valuable, unanticipated outcome</li>
+        <li>Reflect on value</li>
+        <li>Consider as serendipity</li>
+      </ul>
+      <div class="theory-arrow">External conditions can be shaped by design</div>
+    </div>
+    <div class="theory-card">
+      <div class="theory-ref">Makri et al. [7] · UCL · 2014</div>
+      <div class="theory-title">Information Minimalism</div>
+      <ul class="theory-items">
+        <li>Strategic openness</li>
+        <li>Withhold optimising info</li>
+        <li>Preserve uncertainty</li>
+        <li>Create space for discovery</li>
+      </ul>
+      <div class="theory-arrow">Applied in the Route Design component</div>
+    </div>
+  </div>
+  <div class="slide-num">04 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-5">
+<div class="slide" style="align-items:center; justify-content:center;">
+  <div style="width:100%;">
+    <div class="slide-tag">03 · Theoretical Framework · Figure 1</div>
+    <div class="title-lg" style="margin-bottom:3vw;">Three Necessary Conditions of Serendipity</div>
+
+    <!-- Three boxes + plus signs -->
+    <div style="display:flex; align-items:stretch; justify-content:center; gap:0; margin-bottom:2.5vw;">
+
+      <div style="border:0.15vw solid #111; padding:2vw 2.2vw; width:22vw; text-align:center;">
+        <div style="font-size:1.8vw; font-weight:600; margin-bottom:1.2vw;">Agency</div>
+        <div style="font-size:1.3vw; color:#444; line-height:1.7;">The individual actively responds to and pursues the unexpected trigger rather than passively observing it</div>
+      </div>
+
+      <div style="display:flex; align-items:center; padding:0 1.5vw; font-size:2.5vw; color:#111; font-weight:300;">+</div>
+
+      <div style="border:0.15vw solid #111; padding:2vw 2.2vw; width:22vw; text-align:center;">
+        <div style="font-size:1.8vw; font-weight:600; margin-bottom:1.2vw;">Surprise</div>
+        <div style="font-size:1.3vw; color:#444; line-height:1.7;">The encounter is genuinely unexpected and goes beyond what was anticipated or planned</div>
+      </div>
+
+      <div style="display:flex; align-items:center; padding:0 1.5vw; font-size:2.5vw; color:#111; font-weight:300;">+</div>
+
+      <div style="border:0.15vw solid #111; padding:2vw 2.2vw; width:22vw; text-align:center;">
+        <div style="font-size:1.8vw; font-weight:600; margin-bottom:1.2vw;">Value</div>
+        <div style="font-size:1.3vw; color:#444; line-height:1.7;">The outcome is perceived as positive and meaningful to the individual</div>
+      </div>
+
+    </div>
+
+    <!-- Arrow down -->
+    <div style="text-align:center; margin-bottom:1.5vw;">
+      <svg width="2vw" height="3vw" viewBox="0 0 20 30" style="width:2vw; height:3vw;">
+        <line x1="10" y1="0" x2="10" y2="22" stroke="#111" stroke-width="1.5"/>
+        <polyline points="4,16 10,24 16,16" fill="none" stroke="#111" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- Serendipity result -->
+    <div style="display:flex; justify-content:center; margin-bottom:2vw;">
+      <div style="border:0.25vw solid #111; padding:1.2vw 5vw; text-align:center; font-size:1.8vw; font-weight:700; letter-spacing:0.08em;">SERENDIPITY</div>
+    </div>
+
+    <!-- Note -->
+    <div style="text-align:center; font-size:1.1vw; color:#666; font-style:italic;">
+      Note: Absence of any one condition leads to luck, coincidence, or targeted discovery, not serendipity
+    </div>
+
+    <!-- Caption -->
+    <div style="text-align:center; font-size:1.1vw; color:#aaa; margin-top:1.5vw; font-family:'IBM Plex Mono',monospace; letter-spacing:0.06em;">
+      Figure 1. Redrawn by the author based on Busch [6]
+    </div>
+  </div>
+  <div class="slide-num">05 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-6">
+<div class="slide" style="align-items:center; justify-content:center;">
+  <div style="width:100%;">
+    <div class="slide-tag">03 · Theoretical Framework · Figure 2</div>
+    <div class="title-lg" style="margin-bottom:3vw;">The Serendipity Process Model</div>
+
+    <!-- Main flow row -->
+    <div style="display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:1.2vw;">
+
+      <!-- Box 1 -->
+      <div style="border:0.15vw solid #111; padding:1.5vw 1.2vw; width:13vw; min-height:9vw; text-align:center; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+        <div style="font-size:1.3vw; font-weight:700; margin-bottom:0.6vw;">Make new connection</div>
+        <div style="font-size:1vw; color:#555; line-height:1.5;">(a mix of <em>unexpected</em> circumstances and <em>insight</em>)</div>
+      </div>
+
+      <div style="font-size:1.8vw; padding:0 0.8vw; color:#111;">→</div>
+
+      <!-- Box 2 -->
+      <div style="border:0.15vw solid #111; padding:1.5vw 1.2vw; width:12vw; min-height:9vw; text-align:center; display:flex; align-items:center; justify-content:center;">
+        <div style="font-size:1.3vw; color:#333; line-height:1.5;"><em>Project</em> potential value of outcome</div>
+      </div>
+
+      <div style="font-size:1.8vw; padding:0 0.8vw; color:#111;">→</div>
+
+      <!-- Box 3 -->
+      <div style="border:0.15vw solid #111; padding:1.5vw 1.2vw; width:11vw; min-height:9vw; text-align:center; display:flex; align-items:center; justify-content:center;">
+        <div style="font-size:1.3vw; color:#333; line-height:1.5;"><em>Exploit</em> connection</div>
+      </div>
+
+      <div style="font-size:1.8vw; padding:0 0.8vw; color:#111;">→</div>
+
+      <!-- Box 4 -->
+      <div style="border:0.15vw solid #111; padding:1.5vw 1.2vw; width:11vw; min-height:9vw; text-align:center; display:flex; align-items:center; justify-content:center;">
+        <div style="font-size:1.3vw; color:#333; line-height:1.5;"><em>Valuable,</em> unanticipated outcome</div>
+      </div>
+
+      <div style="font-size:1.8vw; padding:0 0.8vw; color:#111;">→</div>
+
+      <!-- Box 5 -->
+      <div style="border:0.15vw solid #111; padding:1.5vw 1.2vw; width:11vw; min-height:9vw; text-align:center; display:flex; align-items:center; justify-content:center;">
+        <div style="font-size:1.3vw; color:#333; line-height:1.5;"><em>Reflect</em> on value of outcome</div>
+      </div>
+
+      <div style="font-size:1.8vw; padding:0 0.8vw; color:#111;">→</div>
+
+      <!-- Box 6 -->
+      <div style="border:0.25vw solid #111; padding:1.5vw 1.2vw; width:11vw; min-height:9vw; text-align:center; background:#f0f0f0; display:flex; align-items:center; justify-content:center;">
+        <div style="font-size:1.3vw; font-weight:600; line-height:1.5;">Consider as <em>serendipity</em></div>
+      </div>
+
+    </div>
+
+    <!-- Dashed box below boxes 2-5 -->
+    <div style="display:flex; justify-content:center; margin-bottom:1vw;">
+      <!-- spacer matching box1 + arrow -->
+      <div style="width:14.8vw; flex-shrink:0;"></div>
+      <!-- dashed box spanning project through reflect -->
+      <div style="border:0.15vw dashed #777; padding:1.2vw 1.5vw; flex:1; max-width:48vw; text-align:center;">
+        <div style="font-size:1.2vw; color:#444; line-height:1.6;">
+          <em>Reflect</em> on <em>unexpectedness</em> of circumstances that led to connection and/or role of <em>insight</em> in making connection
+        </div>
+      </div>
+    </div>
+
+    <!-- Loop arrow -->
+    <div style="display:flex; justify-content:center;">
+      <div style="width:14.8vw; flex-shrink:0;"></div>
+      <div style="flex:1; max-width:48vw; position:relative; height:2.5vw;">
+        <svg width="100%" height="100%" viewBox="0 0 480 24" preserveAspectRatio="none">
+          <path d="M470 2 L470 20 L10 20 L10 2" fill="none" stroke="#777" stroke-width="1" stroke-dasharray="5 3"/>
+          <polyline points="4,8 10,2 16,8" fill="none" stroke="#777" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Caption -->
+    <div style="text-align:center; font-size:1.1vw; color:#aaa; margin-top:2vw; font-family:'IBM Plex Mono',monospace; letter-spacing:0.06em;">
+      Figure 2. Redrawn by the author based on Makri and Blandford [5], Figure 1
+    </div>
+  </div>
+  <div class="slide-num">06 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-7">
+<div class="slide">
+  <div class="slide-tag">04 · System Design</div>
+  <div class="title-lg">Serendipity Route System (SRS)</div>
+  <div style="margin-top:1.5vw;">
+    <div class="layer">
+      <div class="layer-num">Layer 1</div>
+      <div class="layer-content">
+        <div class="layer-title">Tourist Interface</div>
+        <div class="layer-desc">QR code access via smartphone. GPS passively records location and dwell time. Tourist can share unexpected encounters. Journey map generated at end of trip.</div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="layer-num">Layer 2</div>
+      <div class="layer-content">
+        <div class="layer-title">Government Admin Interface</div>
+        <div class="layer-desc">Web dashboard for placing safety warnings and recommended nodes, reviewing tourist-submitted encounters, and monitoring anomaly reports.</div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="layer-num">Layer 3</div>
+      <div class="layer-content">
+        <div class="layer-title">Data Backend</div>
+        <div class="layer-desc">Anonymised GPS data stored in cloud. Dwell time and visit frequency calculated per node. Temporal and spatial anomaly detection. Route optimisation over time.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">07 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-8">
+<div class="slide">
+  <div class="slide-tag">05 · Node Typology</div>
+  <div class="title-lg">Four types of nodes on the route map</div>
+  <div class="nodes">
+    <div class="node">
+      <div class="dot dot-r"></div>
+      <div>
+        <div class="node-title">Safety Warning Node</div>
+        <div class="node-desc">Railway crossings, dangerous roads, no-photo zones, restricted areas</div>
+        <div class="node-src">Source · Government</div>
+      </div>
+    </div>
+    <div class="node">
+      <div class="dot dot-o"></div>
+      <div>
+        <div class="node-title">Recommended Node</div>
+        <div class="node-desc">Seasonal events, regional attractions, government-promoted rest stops</div>
+        <div class="node-src">Source · Government</div>
+      </div>
+    </div>
+    <div class="node">
+      <div class="dot dot-g"></div>
+      <div>
+        <div class="node-title">Serendipity Node</div>
+        <div class="node-desc">Tourists submit photos with GPS location when they find something unexpected. Admin reviews and approves before it appears on the map.</div>
+        <div class="node-src">Source · Tourist upload + Admin approval</div>
+      </div>
+    </div>
+    <div class="node">
+      <div class="dot dot-b"></div>
+      <div>
+        <div class="node-title">Anomaly Node</div>
+        <div class="node-desc">Automatically flagged when dwell time or crowding at a node is unusually high or low compared to the average</div>
+        <div class="node-src">Source · System detection</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">08 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-9">
+<div class="slide">
+  <div class="slide-tag">06 · Prototype</div>
+  <div class="title-lg">Digital scenario-based prototype</div>
+  <div class="body-lg" style="margin-bottom:2vw;">Niseko to Mt. Yotei · approx. 55 km · five encounter scenarios</div>
+  <div class="cols-3" style="gap:1.5vw;">
+    <div class="card">
+      <div class="card-label">Km 11.8 · Wayfinding</div>
+      <div class="card-title">Wooden Sign</div>
+      <div class="card-body">A handmade sign points down a narrow side road. No text, just an arrow and a picture. Follow or ignore?</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Km 14.2 · Cultural</div>
+      <div class="card-title">Abandoned School</div>
+      <div class="card-body">An old elementary school converted into a local restaurant. Jazz playing inside. No English menu anywhere.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Km 14.2 · Human</div>
+      <div class="card-title">Pork Rice Bowl</div>
+      <div class="card-body">One item on the menu: Hokkaido pork rice bowl. No shared language. Does this feel like an achievement?</div>
+    </div>
+  </div>
+  <div class="cols-2" style="gap:1.5vw; margin-top:1.5vw;">
+    <div class="card">
+      <div class="card-label">Km 28.3 · Human</div>
+      <div class="card-title">Farmer and Tomatoes</div>
+      <div class="card-body">An elderly farmer waves and offers freshly picked tomatoes from her field. No shared language. Stop or keep cycling?</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Km 46.2 · Natural</div>
+      <div class="card-title">Cows on the Road</div>
+      <div class="card-body">A group of dairy cows has wandered onto the road. Calm and unbothered. Photograph, wait, or go around?</div>
+    </div>
+  </div>
+  <div class="slide-num">09 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-10">
+<div class="slide">
+  <div class="slide-tag">07 · System Boundary</div>
+  <div class="title-lg">What the system controls and what it does not</div>
+  <div class="boundary">
+    <div class="boundary-col">
+      <div class="boundary-head">Within System Boundary</div>
+      <div class="bi"><span class="bi-in">✓</span> GPS data collection and anonymisation</div>
+      <div class="bi"><span class="bi-in">✓</span> Node management and map editor</div>
+      <div class="bi"><span class="bi-in">✓</span> Dwell time calculation per node</div>
+      <div class="bi"><span class="bi-in">✓</span> Anomaly detection and flagging</div>
+      <div class="bi"><span class="bi-in">✓</span> Tourist node submission and review</div>
+      <div class="bi"><span class="bi-in">✓</span> Personal journey map generation</div>
+      <div class="bi"><span class="bi-in">✓</span> Post-trip questionnaire</div>
+    </div>
+    <div class="boundary-col">
+      <div class="boundary-head">Outside System Boundary</div>
+      <div class="bi"><span class="bi-out">✗</span> Tourist's actual cycling behaviour</div>
+      <div class="bi"><span class="bi-out">✗</span> Local residents' daily activities</div>
+      <div class="bi"><span class="bi-out">✗</span> Weather and road conditions</div>
+      <div class="bi"><span class="bi-out">✗</span> Government's final policy decisions</div>
+      <div class="bi"><span class="bi-out">✗</span> Data from other tourism platforms</div>
+      <div class="bi"><span class="bi-out">✗</span> Serendipity itself (cannot be designed)</div>
+      <div class="bi"><span class="bi-out">✗</span> Tourist's internal cognitive response</div>
+    </div>
+  </div>
+  <div class="slide-num">10 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-11">
+<div class="slide">
+  <div class="slide-tag">08 · Key Requirements</div>
+  <div class="title-lg">Selected functional and non-functional requirements</div>
+  <table class="req-table">
+    <thead>
+      <tr><th style="width:5%;">ID</th><th style="width:20%;">Title</th><th>Requirement Statement</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>A</td><td>Route Access</td><td>The system shall provide tourists with access to the cycling route via QR code, without requiring any app download or account registration.</td></tr>
+      <tr><td>C</td><td>Serendipity Node Display</td><td>The system shall display encounter nodes on the route map with minimal descriptive information, preserving the element of surprise.</td></tr>
+      <tr><td>D</td><td>Encounter Sharing</td><td>The system shall allow tourists to submit a photo and GPS-tagged description of an unexpected encounter as a serendipity node candidate.</td></tr>
+      <tr><td>J</td><td>Temporal Anomaly Detection</td><td>The system shall flag nodes where dwell time or visit frequency in the current month deviates significantly from the prior month baseline.</td></tr>
+      <tr><td>B</td><td>Privacy</td><td>The system shall anonymise all GPS trajectory data at the point of collection, ensuring no individual tourist can be identified.</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-num">11 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-12">
+<div class="slide">
+  <div class="slide-tag">09 · Limitations &amp; Next Steps</div>
+  <div class="title-lg">Honest assessment and future directions</div>
+  <div class="cols-2" style="margin-top:2vw;">
+    <div>
+      <div class="title-md">Current Limitations</div>
+      <ul class="clean">
+        <li>Specific encounter nodes are Niseko-dependent and cannot be directly transferred to other destinations</li>
+        <li>Digital prototype simulates choices but not the physical experience of cycling outdoors</li>
+        <li>No generalizable evaluation index yet established for comparing across destinations</li>
+        <li>Joint probability of Busch's three conditions has not been formally modelled</li>
+      </ul>
+    </div>
+    <div>
+      <div class="title-md">Future Research</div>
+      <ul class="clean">
+        <li>Develop a standardised Serendipity Engagement Score applicable across different rural destinations</li>
+        <li>Apply probabilistic modelling to quantify conditions for serendipity using real GPS data</li>
+        <li>Test the framework in a second rural destination to validate replicability</li>
+        <li>Explore multi-objective optimisation for balancing crowding reduction and encounter quality</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-num">12 / 13</div>
+</div>
+</div>
+<div class="slide-wrapper" id="slide-13">
+<div class="slide">
+  <div class="slide-tag">10 · Topics to Discuss</div>
+  <div class="title-lg">Topics to discuss · 5/13</div>
+  <div class="cols-3" style="margin-top:2vw;">
+
+    <div class="card">
+      <div class="card-label">Topic 01 · Theory</div>
+      <div class="card-title">Serendipity as a measurable construct</div>
+      <div class="card-body" style="margin-top:0.8vw;">
+        Busch (2024) proposes three necessary conditions: agency, surprise, and value. My questionnaire tries to measure each one on a 5-point scale.
+        <br><br>
+        Is it valid to treat all three conditions being met as a yes-or-no outcome? Or should I think about it as a probability instead?
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Topic 02 · Methodology</div>
+      <div class="card-title">What can a questionnaire realistically validate?</div>
+      <div class="card-body" style="margin-top:0.8vw;">
+        The prototype shows encounter scenarios on a screen. It cannot recreate the feeling of actually cycling outdoors.
+        <br><br>
+        Can the questionnaire really validate the system design, or does it only tell us about how people respond to the simulation? How should I explain this gap in the thesis?
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Topic 03 · Design</div>
+      <div class="card-title">Is the prototype the right form of evidence?</div>
+      <div class="card-body" style="margin-top:0.8vw;">
+        The prototype is a web-based simulation of encounter scenarios. It does not cover the GPS tracking, node management, or anomaly detection parts of the full system.
+        <br><br>
+        Should I present the prototype as evidence for the whole system, or only for the encounter design part? How do I describe what it proves without making it sound like more than it is?
+      </div>
+    </div>
+
+  </div>
+  <div class="slide-num">13 / 13</div>
+</div>
+</div>
+
+
+<!-- Nav -->
+<div class="nav">
+  <button class="nav-btn" id="prev-btn" onclick="prevSlide()" disabled>← prev</button>
+  <div class="nav-counter" id="counter">1 / 13</div>
+  <button class="nav-btn" id="next-btn" onclick="nextSlide()">next →</button>
+</div>
+
+<script>
+  let current = 1;
+  const total = 13;
+
+  function showSlide(n) {
+    document.querySelectorAll('.slide-wrapper').forEach(s => s.classList.remove('active'));
+    document.getElementById('slide-' + n).classList.add('active');
+    document.getElementById('counter').textContent = n + ' / ' + total;
+    document.getElementById('prev-btn').disabled = (n === 1);
+    document.getElementById('next-btn').disabled = (n === total);
+    current = n;
+  }
+
+  function nextSlide() { if (current < total) showSlide(current + 1); }
+  function prevSlide() { if (current > 1) showSlide(current - 1); }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      nextSlide();
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      prevSlide();
+    }
+  });
+
+  // Click right half = next, left half = prev
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.nav')) return;
+    if (e.clientX > window.innerWidth / 2) nextSlide();
+    else prevSlide();
+  });
+
+  // Init
+  showSlide(1);
+</script>
+</body>
+</html>
